@@ -427,7 +427,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SimulationControls
   paused: 0
-  speed: 1
+  speed: 25
 --- !u!114 &697094559
 MonoBehaviour:
   m_ObjectHideFlags: 0

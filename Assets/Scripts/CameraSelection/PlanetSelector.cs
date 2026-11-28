@@ -10,10 +10,12 @@ public class PlanetSelector : MonoBehaviour
 
     private Camera playerCamera;
     private SelectionService selectionService;
+    private PlanetInfoPanel informationPanel;
 
     private void Awake()
     {
         playerCamera = GetComponent<Camera>();
+        informationPanel = FindAnyObjectByType<PlanetInfoPanel>();
 
         // Find the shared solar system references
         if (solarSystem == null)
@@ -63,6 +65,13 @@ public class PlanetSelector : MonoBehaviour
         if (Physics.Raycast(ray, out hit,
             playerCamera.farClipPlane))
         {
+            if (solarSystem != null && solarSystem.sun != null &&
+                (hit.transform == solarSystem.sun || hit.transform.IsChildOf(solarSystem.sun)))
+            {
+                if (informationPanel != null) informationPanel.SelectSun();
+                return;
+            }
+
             CelestialBody planet =
                 hit.collider.GetComponentInParent<CelestialBody>();
 
@@ -76,7 +85,8 @@ public class PlanetSelector : MonoBehaviour
             }
         }
 
-        // Clicking empty space clears the selection
-        selectionService.SelectPlanet(null);
+        // Clear the Sun's local UI state too; it has no PlanetId.
+        if (informationPanel != null) informationPanel.ClearSelection();
+        else selectionService.SelectPlanet(null);
     }
 }
