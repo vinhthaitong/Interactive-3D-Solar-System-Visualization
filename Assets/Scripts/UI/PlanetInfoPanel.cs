@@ -134,7 +134,7 @@ public class PlanetInfoPanel : MonoBehaviour
     public void ClearSelection()
     {
         if (selection != null) selection.SelectPlanet(null);
-        // Null planet selections are deduplicated by the shared service.
+        // Clearing an empty selection does not send another selection event.
         ShowPlanet(null);
     }
 

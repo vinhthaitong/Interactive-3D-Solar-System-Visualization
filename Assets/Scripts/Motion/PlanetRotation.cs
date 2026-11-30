@@ -4,7 +4,7 @@ using UnityEngine;
 public class PlanetRotation : MonoBehaviour
 {
     public SolarSystemReferences solarSystem;
-    // One scale: Earth spins at 50 degrees/second; Sun equator takes 25 days.
+    // Use the same time scale for all spins. Earth spins at 50 degrees per second.
     public float sunRotationSpeed = -1.99166667f;
     private SimulationControls controls;
 
@@ -16,8 +16,8 @@ public class PlanetRotation : MonoBehaviour
     private float MotionDeltaTime => controls != null
         ? controls.MotionDeltaTime : Time.deltaTime;
 
-    // NASA rounded sidereal periods: speed = -50 * 23.9 / periodHours.
-    // Negative Y spins with the orbits; Venus and Uranus are retrograde.
+    // Use NASA spin times in hours: speed = -50 * 23.9 / periodHours.
+    // Negative Y spins in the orbit direction. Venus and Uranus spin the other way.
     // Mercury through Neptune.
     public float[] rotationSpeeds =
     {

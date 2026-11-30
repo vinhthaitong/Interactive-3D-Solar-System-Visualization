@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// One accelerated clock for motion. Camera and planet information keep running.
+// Share one time scale for motion. Camera and information controls stay active.
 public class SimulationControls : MonoBehaviour
 {
     public bool paused;
@@ -46,7 +46,7 @@ public class SimulationControls : MonoBehaviour
         speedSlider.handleRect = handle;
         speedSlider.targetGraphic = handleImage;
         speedSlider.SetValueWithoutNotify(Mathf.Log(Mathf.Clamp(speed, 1f, 500f), 500f));
-        // Logarithmic spacing leaves room for fine adjustments at low speeds.
+        // Give slower speeds more slider space so they are easier to adjust.
         speedSlider.onValueChanged.AddListener(value => speed = Mathf.Pow(500f, value));
         Label(panel, "1x  /  BASE", new Vector2(22, -144), new Vector2(160, 24), 14);
         var maximum = Label(panel, "500x  /  FAST", new Vector2(188, -144), new Vector2(160, 24), 14);

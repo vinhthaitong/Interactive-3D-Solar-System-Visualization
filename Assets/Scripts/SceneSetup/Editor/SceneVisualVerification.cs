@@ -7,19 +7,19 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Checks the contracts consumed by teammates, without implementing their features.
+// Checks scene objects and references used by other scripts.
 [InitializeOnLoad]
 public static class SceneVisualVerification
 {
-    const string PlayKey = "ThaiVisuals.PlayCheck";
-    const string StartKey = "ThaiVisuals.PlayStart";
+    const string PlayKey = "SceneVisuals.PlayCheck";
+    const string StartKey = "SceneVisuals.PlayStart";
 
     static SceneVisualVerification()
     {
         EditorApplication.update += PollPlayCheck;
     }
 
-    [MenuItem("Solar System/Verify Thai Scene Visuals")]
+    [MenuItem("Solar System/Verify Scene Visuals")]
     public static void Verify()
     {
         SolarSystemVisualSetup.Require(EditorSceneManager.GetActiveScene().path == SolarSystemVisualSetup.ScenePath,
@@ -62,7 +62,7 @@ public static class SceneVisualVerification
                 == PlanetTextureMaps.SurfacePath(name), name + " saved texture assigned");
             Check(AssetDatabase.GetAssetPath(material) == PlanetTextureMaps.MaterialFolder + name + ".mat",
                 name + " reusable material assigned");
-            // Runtime scene objects do not retain Editor prefab connections.
+            // Objects in Play mode do not keep their Editor prefab links.
             if (!Application.isPlaying)
                 Check(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(body.gameObject)
                     == "Assets/Prefabs/CelestialBodies/" + name + ".prefab", name + " connected prefab");
@@ -128,7 +128,7 @@ public static class SceneVisualVerification
     {
         EditorSceneManager.OpenScene(SolarSystemVisualSetup.ScenePath);
         Verify();
-        // Normalize freshly edited prefab overrides before measuring a rerun.
+        // Save prefab changes before checking whether setup changes any files.
         SolarSystemVisualSetup.Apply();
         string before = AssetSnapshot();
         var refs = UnityEngine.Object.FindAnyObjectByType<SolarSystemReferences>();
@@ -148,8 +148,8 @@ public static class SceneVisualVerification
 
     static void VerifyPreservedOverrides()
     {
-        // Temporarily simulate later integration edits. Restore the exact saved
-        // scene in finally, including if a preservation assertion fails.
+        // Try some scene edits to check that setup keeps them.
+        // Restore the saved scene even if a check fails.
         byte[] originalScene = File.ReadAllBytes(SolarSystemVisualSetup.ScenePath);
         try
         {
@@ -315,7 +315,7 @@ public static class SceneVisualVerification
         {
             if (Application.isPlaying)
             {
-                // Batch mode has no focused Game view. Keep frames advancing.
+                // Keep frames running when there is no active Game view.
                 Application.runInBackground = true;
                 EditorApplication.isPaused = false;
                 EditorApplication.QueuePlayerLoopUpdate();

@@ -38,7 +38,7 @@ button to display facts and matching visual highlights.
 `Main.unity` is the single demonstration scene and the only enabled build scene.
 Materials, textures, UI, and references are already saved; setup commands are not
 required to run it. Keep all `.meta` files when copying the project. This repository
-contains the Unity project; a standalone desktop build has not been verified.
+contains the Unity project and is run through the Unity Editor.
 
 ## Controls
 
@@ -64,7 +64,7 @@ at lower speeds.
 For a short demonstration, select Earth, switch to the Sun, increase the speed,
 pause motion, inspect the facts, then clear the selection to show the instructions.
 
-## Implemented features
+## Features
 
 - Nine textured celestial bodies, illustrative orbital spacing, Sun lighting,
   Earth day/night maps, and tilted Saturn rings.
@@ -74,7 +74,7 @@ pause motion, inspect the facts, then clear the selection to show the instructio
   period, and a short description. Sun facts cover type, approximate diameter,
   surface temperature, and equatorial rotation period.
 - Synchronized object/button highlights, pause/resume, and continuous speed control.
-- Reusable celestial/UI prefabs and Editor setup and verification tools.
+- Reusable celestial and UI prefabs.
 
 Planet measurements and rotation/orbital periods use rounded values from the
 [NASA Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/).
@@ -121,80 +121,19 @@ Assets/
   Scripts/UI/                         # Information database and panel
   Scripts/UI/Editor/                  # UI setup defaults
   Textures/CelestialBodies/            # Eleven supplied 2K source images
-Screenshots/                          # Earlier visual reference captures
+Screenshots/                          # Celestial surface images
 ```
-
-`PlanetId` and `SolarSystemReferences.planets` retain Mercury–Neptune order.
-The Sun remains a separate Transform. Planet selections use
-`SelectionService`; the information panel handles Sun selection locally while
-clearing any planet selection. Existing planet roots, colliders, asset GUIDs,
-and serialized references are preserved. The halo has no collider.
 
 ## Team contributions
 
 | Member | Primary responsibility | Feature branch |
 | --- | --- | --- |
-| Thai Tong | Celestial visuals, materials/textures, lighting, prefabs, Main integration; subsequent control and highlight refinements | `feature/thai-scene-visuals` |
+| Thai Tong | Celestial visuals, materials/textures, lighting, prefabs, Main scene, controls, and selection highlights | `feature/thai-scene-visuals` |
 | Shivansh Vaidhyanathan | Revolution, axial rotation, and orbit paths | `feature/shivansh-motion` |
 | Jose Beltran Gonzalez | Camera movement, zoom, and raycast selection | `feature/jose-camera-selection` |
 | Denny Dat Tran | Planet data, information panel, and selection-driven UI | `feature/denny-ui` |
 
-Integration refinements include the shared speed control, Sun selection, and
-synchronized highlights. Develop on the assigned feature branch, preserve shared
-contracts, and coordinate scene changes. Review changes and their `.meta` files
-before committing. Merge through pull requests; do not force-push shared history.
-
-## Verification and known limitations
-
-Checks observed through **November 28, 2026**, using Unity 6000.6.8f1 on macOS:
-
-| Check | Observed result |
-| --- | --- |
-| Compilation | Passed for the integrated project |
-| Visual assets and contracts | Earlier Editor checks passed for IDs/references, materials, textures, prefabs, ring geometry, orbital clearance, reload, and setup repeatability |
-| Motion | Play checks passed for revolution, spin, pause, period ratios, Sun position, and Saturn surface/root behavior |
-| Selection and information | Isolated Play checks passed for all eight planet raycasts, Sun raycast/button selection, fact titles, halos/button borders, switching, and clearing |
-| Slider | Value-change checks passed at minimum, midpoint, and maximum, alongside pause/resume |
-| Presentation | A real Game view was observed before the latest restyling; isolated renders inspected the instruction layout and selection highlights |
-
-Manual pointer dragging, a full walkthrough of the final Overlay UI, and Windows
-compatibility remain to be checked. Some temporary RenderTexture preview captures
-omitted unrelated UI graphics; those captures are not final presentation evidence.
-The isolated runs logged a Unity Editor Search indexing
-`ArgumentOutOfRangeException`; no project-script exception was observed in the
-latest selection checks. The older starter generator also has a nonblocking
-`externalVersionControl` deprecation warning.
-
-For a reproducible visual-contract check, stop Play, open Main, and choose
-**Solar System → Verify Thai Scene Visuals**. For batch checks, close the Editor
-and pass these arguments to your installed Unity executable:
-
-```text
--batchmode -quit -projectPath <repository-folder> -executeMethod SceneVisualVerification.RunBatch -logFile <log-file>
-```
-
-`-nographics` supports structural checks but does not establish appearance.
-`SceneVisualVerification.PlayModeBatch` checks the first observed Play frame;
-omit `-quit` for that method. Recent isolated integration checks exercised
-additional frames and UI events; they are reported separately above.
-
-## Editor maintenance tools
-
-The saved scene is ready to open without generation. If maintenance is needed,
-stop Play and use the relevant **Solar System** menu command:
-
-| Command | Purpose |
-| --- | --- |
-| Apply Thai Scene Visuals | Restore missing owned visual assets while preserving later integration edits |
-| Apply Supplied Planet Maps | Reapply supplied planet textures and ring UVs; resets those material settings |
-| Apply Supplied Sun Map | Reapply the Sun texture |
-| Apply Denny Planet Information UI | Restore missing data/UI assets; reuse existing assets and facts |
-
-Setup tools preserve existing object identities and asset GUIDs. The UI setup
-command reuses an existing prefab; it does not restyle that prefab automatically.
-Do not delete Main to run the legacy Create Starter Scene command.
-
-## Texture attribution and visual references
+## Texture attribution
 
 The eleven included 2K image maps are by
 **[Solar System Scope — Solar Textures](https://www.solarsystemscope.com/textures/)**,
@@ -202,15 +141,10 @@ distributed under **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)**.
 Source image files were copied unchanged. This project configures Unity imports,
 materials, spherical/radial UVs, and emission using those images.
 
-Earlier scene captures are available as [overview](Screenshots/SceneOverview.png),
-[Sun and planet surface closeups](Screenshots/PlanetSurfaces.png), and
-[Earth night hemisphere](Screenshots/EarthNight.png). They illustrate the visual
-assets; the current controls and picker differ from those earlier captures.
-
 ## References
 
-Sources checked November 28, 2026. Scientific values are rounded educational
-references, not a claim that the displayed geometry is to scale.
+Scientific values are rounded for educational use. Displayed sizes and distances
+are simplified for viewing.
 
 | Source | Use in this project |
 | --- | --- |

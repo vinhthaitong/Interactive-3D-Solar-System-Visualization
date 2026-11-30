@@ -85,7 +85,7 @@ public class PlanetSelector : MonoBehaviour
             }
         }
 
-        // Clear the Sun's local UI state too; it has no PlanetId.
+        // Clear Sun selection too. The Sun has no PlanetId.
         if (informationPanel != null) informationPanel.ClearSelection();
         else selectionService.SelectPlanet(null);
     }

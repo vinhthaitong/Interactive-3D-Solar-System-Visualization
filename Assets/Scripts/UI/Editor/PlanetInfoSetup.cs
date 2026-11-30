@@ -14,7 +14,7 @@ public static class PlanetInfoSetup
     private static readonly Color White = new Color(0.94f, 0.97f, 1f);
     private static readonly Color Muted = new Color(0.61f, 0.73f, 0.82f);
 
-    [MenuItem("Solar System/Apply Denny Planet Information UI")]
+    [MenuItem("Solar System/Apply Planet Information UI")]
     public static void ApplyMenu()
     {
         if (Application.isPlaying)
@@ -66,7 +66,7 @@ public static class PlanetInfoSetup
         }
         var panel = existing.GetComponent<PlanetInfoPanel>();
         if (panel == null) throw new System.InvalidOperationException("Planet UI prefab is missing PlanetInfoPanel.");
-        // Prefabs cannot hold scene references. Keep this one override on the instance.
+        // A prefab cannot store links to scene objects. Set this link in the scene.
         var serialized = new SerializedObject(panel);
         serialized.FindProperty("solarSystem").objectReferenceValue = refs;
         serialized.FindProperty("database").objectReferenceValue = database;
@@ -82,7 +82,7 @@ public static class PlanetInfoSetup
         EditorSceneManager.MarkSceneDirty(refs.gameObject.scene);
         if (!EditorSceneManager.SaveScene(refs.gameObject.scene))
             throw new System.InvalidOperationException("Could not save Main.unity.");
-        Debug.Log("Denny planet information data and UI are ready in Main.unity.");
+        Debug.Log("Planet information data and UI are ready in Main.unity.");
     }
 
     private static GameObject BuildUI(PlanetInfoDatabase database)

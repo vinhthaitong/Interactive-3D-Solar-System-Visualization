@@ -5,8 +5,8 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Supplied images stay unchanged. Materials and the existing ring mesh reuse
-// their original asset GUIDs, so scene and prefab references update together.
+// Keep the supplied images and existing asset IDs.
+// The scene and prefabs keep using the same materials and ring mesh.
 public static class PlanetTextureMaps
 {
     public const string Folder = "Assets/Textures/CelestialBodies/";
@@ -49,7 +49,7 @@ public static class PlanetTextureMaps
             ConfigureSurface(SolarSystemVisualSetup.Names[i + 1], Folder + PlanetFiles[i]);
 
         var rings = AssetDatabase.LoadAssetAtPath<Material>(MaterialFolder + "SaturnRings.mat");
-        SolarSystemVisualSetup.Require(rings != null, "Apply Thai Scene Visuals first to create Saturn's rings.");
+        SolarSystemVisualSetup.Require(rings != null, "Apply Scene Visuals first to create Saturn's rings.");
         Undo.RecordObject(rings, "Apply supplied ring map");
         rings.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + RingFile);
         rings.color = Color.white;
@@ -57,7 +57,7 @@ public static class PlanetTextureMaps
         rings.SetColor("_EmissionColor", new Color(0.1f, 0.1f, 0.1f));
         rings.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
         rings.EnableKeyword("_EMISSION");
-        rings.SetFloat("_Mode", 1f); // Standard Cutout: transparent gaps write no depth.
+        rings.SetFloat("_Mode", 1f); // Cutout leaves the transparent gaps empty.
         rings.SetFloat("_Cutoff", 0.15f);
         rings.SetFloat("_SrcBlend", (float)BlendMode.One);
         rings.SetFloat("_DstBlend", (float)BlendMode.Zero);
@@ -87,7 +87,7 @@ public static class PlanetTextureMaps
         var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialFolder + "Sun.mat");
         SolarSystemVisualSetup.Require(material != null, "The existing Sun material is missing.");
         Undo.RecordObject(material, "Apply supplied Sun map");
-        // Keep the self-lit shader and the Sun's separate point light unchanged.
+        // Keep the Sun's glowing material and point light.
         material.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + SunFile);
         EditorUtility.SetDirty(material);
         AssetDatabase.SaveAssets();
@@ -124,7 +124,7 @@ public static class PlanetTextureMaps
             importer.alphaSource = TextureImporterAlphaSource.FromInput;
             importer.alphaIsTransparency = true;
         }
-        // Avoid touching importer files on an unchanged second run.
+        // Keep import settings if they already match.
         AssetDatabase.WriteImportSettingsIfDirty(path);
         AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
     }
@@ -159,8 +159,8 @@ public static class PlanetTextureMaps
         for (int i = 0; i < vertices.Length; i++)
         {
             float radius = new Vector2(vertices[i].x, vertices[i].z).magnitude;
-            // The supplied 2048x125 strip runs from inner to outer radius.
-            // Both faces get the same radial mapping; existing geometry stays intact.
+            // The image runs from the inner edge to the outer edge.
+            // Wrap it the same way on both sides without changing the ring shape.
             uv[i] = new Vector2(Mathf.InverseLerp(0.64f, 1.08f, radius), 0.5f);
         }
         mesh.uv = uv;

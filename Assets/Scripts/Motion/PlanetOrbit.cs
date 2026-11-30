@@ -15,7 +15,7 @@ public class PlanetOrbit : MonoBehaviour
         ? controls.MotionDeltaTime : Time.deltaTime;
 
     // NASA orbital periods: speed = 50 * 23.9 / (periodDays * 24).
-    // Same accelerated clock as axial rotation; degrees per second.
+    // Use the same time scale as spinning. Speeds are in degrees per second.
     // Mercury through Neptune, in PlanetId order.
     public float[] orbitSpeeds =
     {
