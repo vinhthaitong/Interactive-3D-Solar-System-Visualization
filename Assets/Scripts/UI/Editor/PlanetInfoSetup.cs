@@ -10,10 +10,11 @@ public static class PlanetInfoSetup
     private const string ScenePath = "Assets/Scenes/Main.unity";
     private const string DatabasePath = "Assets/Data/PlanetInfoDatabase.asset";
     private const string PrefabPath = "Assets/Prefabs/UI/PlanetInformationUI.prefab";
+    public const string Instructions = "<b>SELECT THE SUN OR A PLANET</b>\nClick the Sun, a planet, or its button to view facts.\n\n<b>MOVE AROUND</b>\nW A S D   Move camera\nQ / E   Move down / up\nShift   Move faster\nRight mouse + drag   Look around\nScroll wheel   Zoom\n\n<b>CONTROL TIME</b>\nDrag the speed slider (1x–500x).\nPause to inspect a planet.\n\n<b>CLEAR SELECTION</b>\nClick empty space or the X button.";
     private static readonly Color White = new Color(0.94f, 0.97f, 1f);
     private static readonly Color Muted = new Color(0.61f, 0.73f, 0.82f);
 
-    [MenuItem("Solar System/Apply Denny Planet Information UI")]
+    [MenuItem("Solar System/Apply Planet Information UI")]
     public static void ApplyMenu()
     {
         if (Application.isPlaying)
@@ -65,7 +66,7 @@ public static class PlanetInfoSetup
         }
         var panel = existing.GetComponent<PlanetInfoPanel>();
         if (panel == null) throw new System.InvalidOperationException("Planet UI prefab is missing PlanetInfoPanel.");
-        // Prefabs cannot hold scene references. Keep this one override on the instance.
+        // A prefab cannot store links to scene objects. Set this link in the scene.
         var serialized = new SerializedObject(panel);
         serialized.FindProperty("solarSystem").objectReferenceValue = refs;
         serialized.FindProperty("database").objectReferenceValue = database;
@@ -81,7 +82,7 @@ public static class PlanetInfoSetup
         EditorSceneManager.MarkSceneDirty(refs.gameObject.scene);
         if (!EditorSceneManager.SaveScene(refs.gameObject.scene))
             throw new System.InvalidOperationException("Could not save Main.unity.");
-        Debug.Log("Denny planet information data and UI are ready in Main.unity.");
+        Debug.Log("Planet information data and UI are ready in Main.unity.");
     }
 
     private static GameObject BuildUI(PlanetInfoDatabase database)
@@ -97,20 +98,20 @@ public static class PlanetInfoSetup
         scaler.matchWidthOrHeight = 0.5f;
 
         var panel = Rect(root.transform, "Information Card", new Vector2(1, 1),
-            new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -94), new Vector2(390, 585));
-        panel.gameObject.AddComponent<Image>().color = new Color(0.035f, 0.075f, 0.13f, 0.94f);
-        TextLabel(panel, "Eyebrow", "SOLAR SYSTEM  /  PLANET GUIDE", 16, Muted,
+            new Vector2(1, 1), new Vector2(1, 1), new Vector2(-24, -24), new Vector2(390, 680));
+        panel.gameObject.AddComponent<Image>().color = new Color(0.025f, 0.045f, 0.075f, 0.97f);
+        TextLabel(panel, "Eyebrow", "FIELD GUIDE  /  SOLAR SYSTEM", 15, Muted,
             new Vector2(22, -23), new Vector2(345, 28));
         var rule = Rect(panel, "Accent Line", new Vector2(0, 1), new Vector2(0, 1),
             new Vector2(0, 1), new Vector2(22, -62), new Vector2(346, 3));
         rule.gameObject.AddComponent<Image>().color = new Color(0.25f, 0.73f, 0.85f);
 
         var prompt = Rect(panel, "Empty State", new Vector2(0, 1), new Vector2(0, 1),
-            new Vector2(0, 1), new Vector2(22, -105), new Vector2(346, 210));
-        TextLabel(prompt, "Prompt Title", "Choose a planet", 30, White,
+            new Vector2(0, 1), new Vector2(22, -105), new Vector2(346, 550));
+        TextLabel(prompt, "Prompt Title", "Choose an object", 30, White,
             Vector2.zero, new Vector2(346, 48));
-        TextLabel(prompt, "Prompt Copy", "Use the planet buttons below. Camera selection will also update this guide when available.",
-            20, Muted, new Vector2(0, -64), new Vector2(344, 118));
+        TextLabel(prompt, "Prompt Copy", Instructions,
+            18, Muted, new Vector2(0, -64), new Vector2(344, 490));
 
         var detail = Rect(panel, "Planet Details", new Vector2(0, 1), new Vector2(0, 1),
             new Vector2(0, 1), new Vector2(22, -90), new Vector2(346, 480));
@@ -124,19 +125,22 @@ public static class PlanetInfoSetup
         var desc = TextLabel(detail, "Description", "", 19, Muted,
             new Vector2(0, -355), new Vector2(345, 120));
 
-        var toolbar = Rect(root.transform, "Planet Picker", new Vector2(0.5f, 0),
-            new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 25), new Vector2(1070, 96));
-        toolbar.gameObject.AddComponent<Image>().color = new Color(0.035f, 0.075f, 0.13f, 0.94f);
-        TextLabel(toolbar, "Picker Label", "CHOOSE A PLANET", 15, Muted,
-            new Vector2(18, -8), new Vector2(250, 25));
+        var toolbar = Rect(root.transform, "Planet Picker", new Vector2(0, 0),
+            new Vector2(0, 0), new Vector2(0, 0), new Vector2(24, 24), new Vector2(688, 260));
+        toolbar.gameObject.AddComponent<Image>().color = new Color(0.025f, 0.045f, 0.075f, 0.97f);
+        TextLabel(toolbar, "Picker Label", "EXPLORE THE SOLAR SYSTEM", 18, Muted,
+            new Vector2(18, -12), new Vector2(650, 30));
+        TextLabel(toolbar, "Selection Help", "Click the Sun or a planet to view its facts.", 18, Muted,
+            new Vector2(18, -46), new Vector2(650, 28));
+        var sunButton = MakeButton(toolbar, "Sun", "Sun", new Vector2(18, -84), new Vector2(210, 48), 20);
         var buttons = new Button[8];
         for (int i = 0; i < buttons.Length; i++)
             buttons[i] = MakeButton(toolbar, SolarSystemVisualSetup.Names[i + 1],
-                SolarSystemVisualSetup.Names[i + 1], new Vector2(13 + i * 132, -41),
-                new Vector2(126, 43), 17);
+                SolarSystemVisualSetup.Names[i + 1], new Vector2(18 + ((i + 1) % 3) * 222, -84 - ((i + 1) / 3) * 56),
+                new Vector2(210, 48), 20);
 
         root.GetComponent<PlanetInfoPanel>().Configure(null, database, detail.gameObject,
-            prompt.gameObject, name, kind, facts, desc, close, buttons);
+            prompt.gameObject, name, kind, facts, desc, close, buttons, sunButton);
         return root;
     }
 
@@ -174,7 +178,11 @@ public static class PlanetInfoSetup
         var rect = Rect(parent, name, new Vector2(0, 1), new Vector2(0, 1),
             new Vector2(0, 1), position, dimensions);
         var image = rect.gameObject.AddComponent<Image>();
-        image.color = new Color(0.10f, 0.18f, 0.28f, 0.96f);
+        image.color = new Color(0.075f, 0.12f, 0.17f, 1f);
+        var outline = rect.gameObject.AddComponent<Outline>();
+        outline.effectColor = new Color(0.36f, 1f, 0.92f);
+        outline.effectDistance = new Vector2(2, -2);
+        outline.enabled = false;
         var button = rect.gameObject.AddComponent<Button>();
         button.targetGraphic = image;
         button.transition = Selectable.Transition.None;

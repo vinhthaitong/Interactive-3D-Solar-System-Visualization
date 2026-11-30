@@ -25,7 +25,7 @@ public class CameraController : MonoBehaviour
     {
         playerCamera = GetComponent<Camera>();
 
-        // Preserve the camera's starting rotation
+        // Keep the camera's starting rotation
         yaw = transform.eulerAngles.y;
         pitch = Mathf.DeltaAngle(0f, transform.eulerAngles.x);
     }
@@ -37,7 +37,7 @@ public class CameraController : MonoBehaviour
         HandleZoom();
     }
 
-    // First-person keyboard movement
+    // Move the camera with the keyboard
     private void HandleMovement()
     {
         Keyboard keyboard = Keyboard.current;

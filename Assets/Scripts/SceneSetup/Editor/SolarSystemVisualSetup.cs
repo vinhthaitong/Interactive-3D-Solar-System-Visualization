@@ -5,7 +5,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// Only runs from the Editor. No animation, input, selection or UI is added.
+// Sets up the scene in the Editor.
 public static class SolarSystemVisualSetup
 {
     public const string ScenePath = "Assets/Scenes/Main.unity";
@@ -16,7 +16,7 @@ public static class SolarSystemVisualSetup
     public static readonly float[] Radii = { 0f, 7f, 10f, 13.5f, 17f, 23f, 30f, 37f, 43f };
     static readonly float[] Angles = { 0f, 205f, 240f, 130f, 175f, 10f, 60f, 135f, 185f };
 
-    [MenuItem("Solar System/Apply Thai Scene Visuals")]
+    [MenuItem("Solar System/Apply Scene Visuals")]
     public static void ApplyMenu()
     {
         if (Application.isPlaying) throw new InvalidOperationException("Stop Play mode before applying visuals.");
@@ -25,7 +25,7 @@ public static class SolarSystemVisualSetup
         Apply();
     }
 
-    // Command-line entry. Opens the existing scene; never creates/replaces it.
+    // Opens the saved scene when run from the command line.
     public static void ApplyBatch()
     {
         EditorSceneManager.OpenScene(ScenePath);
@@ -55,8 +55,8 @@ public static class SolarSystemVisualSetup
                 && bodies[i].GetComponent<SphereCollider>() != null, "Expected a sphere renderer/collider on " + Names[i]);
         }
 
-        // Only the known starter layout is repositioned. Subsequent runs preserve
-        // transforms, camera framing, lighting edits and extra teammate components.
+        // Move objects only if they still use the starter layout.
+        // Keep later changes to objects, the camera, lights and components.
         bool starterLayout = IsStarterLayout(bodies);
         bool starterCamera = Vector3.Distance(references.mainCamera.transform.position,
             new Vector3(13f, 20f, -32f)) < 0.001f
@@ -73,7 +73,7 @@ public static class SolarSystemVisualSetup
         for (int i = 0; i < bodies.Length; i++)
         {
             var body = bodies[i];
-            Undo.RecordObject(body, "Apply Thai visuals");
+            Undo.RecordObject(body, "Apply scene visuals");
             if (starterLayout)
             {
                 float angle = Angles[i] * Mathf.Deg2Rad;
@@ -83,7 +83,7 @@ public static class SolarSystemVisualSetup
             }
             var material = GetMaterial(Names[i]);
             var renderer = body.GetComponent<MeshRenderer>();
-            // Preserve an explicitly substituted material on a later run.
+            // Keep any material that was changed after setup.
             if (renderer.sharedMaterial == null || renderer.sharedMaterial.name == "Default-Material"
                 || renderer.sharedMaterial == material)
             {
@@ -102,7 +102,7 @@ public static class SolarSystemVisualSetup
             RenderSettings.ambientLight = new Color(0.25f, 0.27f, 0.32f);
             RenderSettings.reflectionIntensity = 0f;
             RenderSettings.fog = false;
-            // Only retire the unmodified foundation light, never an arbitrary team light.
+            // Remove the starter light only if it has not been changed.
             var starterLight = GameObject.Find("Directional Light");
             if (starterLight != null && starterLight.GetComponent<Light>() != null
                 && starterLight.GetComponent<Light>().type == LightType.Directional
@@ -129,8 +129,8 @@ public static class SolarSystemVisualSetup
             camera.transform.LookAt(references.sun.position + Vector3.left * 8f);
         }
 
-        // Connect each existing body once. Existing prefab assets/instances are
-        // never overwritten on rerun, so later teammate components stay local.
+        // Link each body to a prefab once.
+        // Keep existing prefabs and any components added later.
         for (int i = 0; i < bodies.Length; i++)
         {
             string path = "Assets/Prefabs/CelestialBodies/" + Names[i] + ".prefab";
@@ -149,7 +149,7 @@ public static class SolarSystemVisualSetup
         AssetDatabase.SaveAssets();
         EditorSceneManager.MarkSceneDirty(references.gameObject.scene);
         Require(EditorSceneManager.SaveScene(references.gameObject.scene), "Main scene could not be saved.");
-        Debug.Log("Thai visuals saved to Main.unity. Starter layout changed: " + starterLayout);
+        Debug.Log("Scene visuals saved to Main.unity. Starter layout changed: " + starterLayout);
     }
 
     static bool IsStarterLayout(Transform[] bodies)
@@ -174,7 +174,7 @@ public static class SolarSystemVisualSetup
         {
             material.SetFloat("_Metallic", 0f);
             material.SetFloat("_Glossiness", name == "Earth" ? 0.28f : 0.12f);
-            // A restrained surface contribution keeps the night side readable.
+            // Add a little light so the dark side is still visible.
             var nightMap = name == "Earth" ? AssetDatabase.LoadAssetAtPath<Texture2D>(
                 PlanetTextureMaps.Folder + PlanetTextureMaps.NightFile) : null;
             material.SetTexture("_EmissionMap", nightMap != null ? nightMap : material.mainTexture);
@@ -232,14 +232,14 @@ public static class SolarSystemVisualSetup
         renderer.sharedMaterial = material;
         renderer.shadowCastingMode = ShadowCastingMode.Off;
         renderer.receiveShadows = false;
-        // No collider: rays reach the CelestialBody sphere, not the decorative rings.
+        // Leave out a ring collider so clicks reach the planet.
     }
 
     static Mesh CreateRingMesh()
     {
         const int segments = 160;
-        // Separate annuli leave a visible Cassini-style gap; radii are relative
-        // to a unit-diameter planet and inherit Saturn's scale and future motion.
+        // Leave a gap between the ring bands.
+        // Ring sizes follow Saturn's size, and the rings move with Saturn.
         float[] edges = { 0.64f, 0.86f, 0.9f, 1.08f };
         int frontCount = (segments + 1) * 4;
         var vertices = new Vector3[frontCount * 2];
